@@ -1,58 +1,142 @@
 {% extends "base.html" %}
+{% block topbar_title %}Dashboard{% endblock %}
+
 {% block content %}
-<div class="text-center mb-4 text-white">
-    <h1 class="fw-bold">Face Recognition Attendance Management System</h1>
-    <p>Streamlined, accurate, and secure attendance tracking.</p>
+<div class="hero-section animate-up">
+    <h1>Smart Attendance,<br>Smarter Insights</h1>
+    <p>Automated face recognition, QR codes, and real-time analytics — all in one platform built for modern colleges.
+    </p>
+
+    <!-- Live mini stats -->
+    <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-bottom:40px;">
+        <div
+            style="background:var(--bg-card); border:1px solid var(--border-glass); border-radius:12px; padding:14px 22px; display:flex; gap:10px; align-items:center;">
+            <i class="bi bi-cpu" style="color:var(--accent); font-size:18px;"></i>
+            <span style="color:var(--text-secondary); font-size:13px;">AI Face Recognition</span>
+        </div>
+        <div
+            style="background:var(--bg-card); border:1px solid var(--border-glass); border-radius:12px; padding:14px 22px; display:flex; gap:10px; align-items:center;">
+            <i class="bi bi-qr-code" style="color:var(--accent-success); font-size:18px;"></i>
+            <span style="color:var(--text-secondary); font-size:13px;">QR Code Attendance</span>
+        </div>
+        <div
+            style="background:var(--bg-card); border:1px solid var(--border-glass); border-radius:12px; padding:14px 22px; display:flex; gap:10px; align-items:center;">
+            <i class="bi bi-bar-chart-line" style="color:var(--accent-warning); font-size:18px;"></i>
+            <span style="color:var(--text-secondary); font-size:13px;">Live Analytics</span>
+        </div>
+        <div
+            style="background:var(--bg-card); border:1px solid var(--border-glass); border-radius:12px; padding:14px 22px; display:flex; gap:10px; align-items:center;">
+            <i class="bi bi-envelope-check" style="color:var(--accent-info); font-size:18px;"></i>
+            <span style="color:var(--text-secondary); font-size:13px;">Email Notifications</span>
+        </div>
+    </div>
 </div>
 
+<!-- Feature Grid -->
 <div class="row g-4">
-    <div class="col-md-4">
-        <a href="{{ url_for('register') }}" class="text-decoration-none">
-            <div class="card dashboard-card bg-primary text-white text-center p-4">
-                <div class="fs-1 mb-3">📷</div>
-                <h3 class="fw-bold">Register</h3>
-                <p>Capture images of new students for recognition.</p>
+    <!-- Face Registration -->
+    <div class="col-md-4 col-sm-6 animate-up">
+        <a href="{{ url_for('register') }}" class="feature-card glass-card"
+            style="border:1px solid var(--border-glass);">
+            <div class="feature-icon" style="background:rgba(99,102,241,0.15);">
+                <i class="bi bi-person-bounding-box" style="color:var(--accent);"></i>
             </div>
+            <h3 style="color:var(--text-primary);">Register Student</h3>
+            <p>Capture face samples for new students. Our system stores them securely for ML training.</p>
+            <span class="badge-custom badge-indigo" style="margin-top:10px; display:inline-block;">📷 Camera
+                Required</span>
         </a>
     </div>
 
-    <div class="col-md-4">
-        <a href="{{ url_for('train') }}" class="text-decoration-none">
-            <div class="card dashboard-card bg-success text-white text-center p-4">
-                <div class="fs-1 mb-3">🛠️</div>
-                <h3 class="fw-bold">Train Model</h3>
-                <p>Process and train the face recognition system.</p>
+    <!-- Train Model -->
+    <div class="col-md-4 col-sm-6 animate-up">
+        <a href="{{ url_for('train') }}" class="feature-card glass-card" style="border:1px solid var(--border-glass);">
+            <div class="feature-icon" style="background:rgba(16,185,129,0.15);">
+                <i class="bi bi-cpu-fill" style="color:var(--accent-success);"></i>
             </div>
+            <h3 style="color:var(--text-primary);">Train AI Model</h3>
+            <p>Process captured images and train the LBPH face recognition model for accurate detection.</p>
+            <span class="badge-custom badge-success" style="margin-top:10px; display:inline-block;">⚡ Quick
+                Training</span>
         </a>
     </div>
 
-    <div class="col-md-4">
-        <a href="{{ url_for('auto_attendance') }}" class="text-decoration-none">
-            <div class="card dashboard-card bg-warning text-dark text-center p-4">
-                <div class="fs-1 mb-3">⚡</div>
-                <h3 class="fw-bold">Automatic Attendance</h3>
-                <p>Mark attendance instantly using face recognition.</p>
+    <!-- Face Attendance -->
+    <div class="col-md-4 col-sm-6 animate-up">
+        <a href="{{ url_for('auto_attendance') }}" class="feature-card glass-card"
+            style="border:1px solid var(--border-glass);">
+            <div class="feature-icon" style="background:rgba(245,158,11,0.15);">
+                <i class="bi bi-camera-video-fill" style="color:var(--accent-warning);"></i>
             </div>
+            <h3 style="color:var(--text-primary);">Face Attendance</h3>
+            <p>Run the webcam-based recognition session to automatically identify and mark present students.</p>
+            <span class="badge-custom badge-warning" style="margin-top:10px; display:inline-block;">🤖 Automated</span>
         </a>
     </div>
 
-    <div class="col-md-6">
-        <a href="{{ url_for('manual_attendance') }}" class="text-decoration-none">
-            <div class="card dashboard-card bg-info text-white text-center p-4">
-                <div class="fs-1 mb-3">✏️</div>
-                <h3 class="fw-bold">Manual Attendance</h3>
-                <p>Manually input attendance records if needed.</p>
+    <!-- QR Attendance -->
+    <div class="col-md-4 col-sm-6 animate-up">
+        <a href="{{ url_for('qr_attendance') }}" class="feature-card glass-card"
+            style="border:1px solid var(--border-glass);">
+            <div class="feature-icon" style="background:rgba(59,130,246,0.15);">
+                <i class="bi bi-qr-code-scan" style="color:var(--accent-info);"></i>
             </div>
+            <h3 style="color:var(--text-primary);">QR Attendance</h3>
+            <p>Faculty generates a session QR code; students scan it with their enrollment number to mark attendance.
+            </p>
+            <span class="badge-custom badge-info" style="margin-top:10px; display:inline-block;">📱 Contactless</span>
         </a>
     </div>
 
-    <div class="col-md-6">
-        <a href="{{ url_for('admin') }}" class="text-decoration-none">
-            <div class="card dashboard-card bg-danger text-white text-center p-4">
-                <div class="fs-1 mb-3">📋</div>
-                <h3 class="fw-bold">Admin Panel</h3>
-                <p>View and manage registered student records.</p>
+    <!-- Analytics -->
+    <div class="col-md-4 col-sm-6 animate-up">
+        <a href="{{ url_for('analytics') }}" class="feature-card glass-card"
+            style="border:1px solid var(--border-glass);">
+            <div class="feature-icon" style="background:rgba(124,58,237,0.15);">
+                <i class="bi bi-graph-up-arrow" style="color:#a78bfa;"></i>
             </div>
+            <h3 style="color:var(--text-primary);">Analytics & Reports</h3>
+            <p>View subject-wise charts, monthly trends, and identify students at risk of low attendance.</p>
+            <span class="badge-custom"
+                style="background:rgba(124,58,237,0.15); color:#a78bfa; margin-top:10px; display:inline-block;">📊 Live
+                Charts</span>
+        </a>
+    </div>
+
+    <!-- Student Portal -->
+    <div class="col-md-4 col-sm-6 animate-up">
+        <a href="{{ url_for('student_portal') }}" class="feature-card glass-card"
+            style="border:1px solid var(--border-glass);">
+            <div class="feature-icon" style="background:rgba(239,68,68,0.12);">
+                <i class="bi bi-person-badge" style="color:var(--accent-danger);"></i>
+            </div>
+            <h3 style="color:var(--text-primary);">Student Portal</h3>
+            <p>Students can look up their own attendance records and check subject-wise percentage.</p>
+            <span class="badge-custom badge-danger" style="margin-top:10px; display:inline-block;">🎓 Self
+                Service</span>
+        </a>
+    </div>
+
+    <!-- Manual Attendance -->
+    <div class="col-md-6 animate-up">
+        <a href="{{ url_for('manual_attendance') }}" class="feature-card glass-card"
+            style="border:1px solid var(--border-glass);">
+            <div class="feature-icon" style="background:rgba(245,158,11,0.12);">
+                <i class="bi bi-list-check" style="color:var(--accent-warning);"></i>
+            </div>
+            <h3 style="color:var(--text-primary);">Manual Entry</h3>
+            <p>Enter attendance manually for offline classes or emergency backup scenarios.</p>
+        </a>
+    </div>
+
+    <!-- Admin -->
+    <div class="col-md-6 animate-up">
+        <a href="{{ url_for('admin') }}" class="feature-card glass-card" style="border:1px solid var(--border-glass);">
+            <div class="feature-icon" style="background:rgba(16,185,129,0.12);">
+                <i class="bi bi-shield-lock-fill" style="color:var(--accent-success);"></i>
+            </div>
+            <h3 style="color:var(--text-primary);">Admin Panel</h3>
+            <p>Manage students, review all attendance records, remove profiles, and export data.</p>
         </a>
     </div>
 </div>

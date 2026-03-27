@@ -65,6 +65,9 @@ MAX_FILE_SIZE = int(os.environ.get("MAX_FILE_SIZE", "5242880"))  # 5MB (5 * 1024
 SESSION_TIMEOUT = int(os.environ.get("SESSION_TIMEOUT", "3600"))  # 1 hour
 MAX_LOGIN_ATTEMPTS = int(os.environ.get("MAX_LOGIN_ATTEMPTS", "5"))
 
+# Runtime/Display Configuration
+HEADLESS = os.environ.get("HEADLESS", "1").strip().lower() in ("1", "true", "yes", "on")
+
 # Logging Configuration
 LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO")
 LOG_FILE = os.environ.get("LOG_FILE", BASE_DIR / "logs" / "fams.log")

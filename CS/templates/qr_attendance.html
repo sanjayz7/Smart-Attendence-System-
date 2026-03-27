@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block topbar_title %}QR Code Attendance{% endblock %}
+
+{% block content %}
+<div class="page-header animate-up">
+    <h1><i class="bi bi-qr-code-scan me-2"></i>QR Code Attendance</h1>
+    <p>Faculty generates a session QR code — students enter their enrollment + token to mark attendance</p>
+</div>
+
+<div class="row g-4">
+    <!-- Faculty Panel: Generate QR -->
+    <div class="col-md-6 animate-up">
+        <div class="glass-card" style="border:1px solid var(--border-glass); height:100%;">
+            <div class="card-header-custom">
+                <h5>
+                    <i class="bi bi-qr-code" style="color:var(--accent);"></i>
+                    Faculty — Generate Session QR
+                </h5>
+                <span class="badge-custom badge-indigo">For Faculty</span>
+            </div>
+            <div class="card-body-custom">
+                <p style="color:var(--text-secondary); font-size:13px; margin-bottom:20px;">
+                    Enter the subject name to generate a unique QR code for today's class session. This code expires at
+                    midnight.
+                </p>
+                <form method="POST" action="{{ url_for('qr_attendance') }}">
+                    <input type="hidden" name="action" value="generate">
+                    <div class="mb-4">
+                        <label class="form-label">Subject Name</label>
+                        <input type="text" name="subject" class="form-control"
+                            placeholder="e.g. Data Structures, Mathematics..." required>
+                    </div>
+                    <button type="submit" class="btn-primary-custom w-100" style="justify-content:center;">
+                        <i class="bi bi-qr-code-scan"></i> Generate QR Code
+                    </button>
+                </form>
+
+                {% if qr_svg %}
+                <div class="divider"></div>
+                <div class="qr-display">
+                    {{ qr_svg | safe }}
+                    <div class="qr-token">{{ session_token }}</div>
+                    <p style="margin-top:8px; font-size:12px; color:#64748b;">Session token for <strong>{{ subject
+                            }}</strong></p>
+                </div>
+                <div style="text-align:center; margin-top:16px;">
+                    <p style="font-size:13px; color:var(--text-muted);">
+                        Display this QR on your screen or share the 12-digit token code with students.
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Panel: Mark Attendance -->
+    <div class="col-md-6 animate-up">
+        <div class="glass-card" style="border:1px solid var(--border-glass); height:100%;">
+            <div class="card-header-custom">
+                <h5>
+                    <i class="bi bi-person-check" style="color:var(--accent-success);"></i>
+                    Student — Mark Attendance
+                </h5>
+                <span class="badge-custom badge-success">For Students</span>
+            </div>
+            <div class="card-body-custom">
+                <p style="color:var(--text-secondary); font-size:13px; margin-bottom:20px;">
+                    Get the session token from your QR code (or ask your faculty), then fill in your details below.
+                </p>
+                <form method="POST" action="{{ url_for('qr_attendance') }}">
+                    <input type="hidden" name="action" value="mark">
+                    <div class="mb-3">
+                        <label class="form-label">Enrollment Number</label>
+                        <input type="text" name="enrollment" class="form-control" placeholder="e.g. 2021001" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Subject Name</label>
+                        <input type="text" name="subject" class="form-control" placeholder="e.g. Data Structures"
+                            required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Session Token <span style="color:var(--text-muted)">(from QR or
+                                faculty)</span></label>
+                        <input type="text" name="token" class="form-control" placeholder="12-character code"
+                            maxlength="12" style="letter-spacing:3px; font-family:monospace; font-size:16px;" required>
+                    </div>
+                    <button type="submit" class="btn-success-custom w-100" style="justify-content:center;">
+                        <i class="bi bi-check-circle"></i> Mark My Attendance
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- How it works -->
+<div class="glass-card mt-4 animate-up" style="border:1px solid var(--border-glass);">
+    <div class="card-header-custom">
+        <h5><i class="bi bi-info-circle" style="color:var(--accent-info);"></i> How QR Attendance Works</h5>
+    </div>
+    <div class="card-body-custom">
+        <div class="row g-4">
+            <div class="col-md-4" style="text-align:center;">
+                <div
+                    style="width:50px; height:50px; border-radius:50%; background:rgba(99,102,241,0.15); display:flex; align-items:center; justify-content:center; margin:0 auto 12px; font-size:22px;">
+                    1️⃣</div>
+                <h6 style="font-weight:700;">Faculty Generates</h6>
+                <p style="font-size:13px; color:var(--text-muted);">Faculty enters subject name → system generates a
+                    unique daily QR code + 12-digit token</p>
+            </div>
+            <div class="col-md-4" style="text-align:center;">
+                <div
+                    style="width:50px; height:50px; border-radius:50%; background:rgba(16,185,129,0.15); display:flex; align-items:center; justify-content:center; margin:0 auto 12px; font-size:22px;">
+                    2️⃣</div>
+                <h6 style="font-weight:700;">Students Enter Token</h6>
+                <p style="font-size:13px; color:var(--text-muted);">Students enter enrollment + subject + the token from
+                    the QR to mark attendance</p>
+            </div>
+            <div class="col-md-4" style="text-align:center;">
+                <div
+                    style="width:50px; height:50px; border-radius:50%; background:rgba(59,130,246,0.15); display:flex; align-items:center; justify-content:center; margin:0 auto 12px; font-size:22px;">
+                    3️⃣</div>
+                <h6 style="font-weight:700;">Recorded Instantly</h6>
+                <p style="font-size:13px; color:var(--text-muted);">Attendance is validated, saved to MongoDB, and
+                    visible in the analytics dashboard immediately</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

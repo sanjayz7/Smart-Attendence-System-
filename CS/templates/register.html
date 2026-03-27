@@ -1,33 +1,58 @@
 {% extends "base.html" %}
-{% block title %}Register Student{% endblock %}
+{% block topbar_title %}Register Student{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-center align-items-center" style="min-height: 80vh;">
-    <div class="card shadow-lg p-4" style="max-width: 500px; width: 100%; border-radius: 15px; background: rgba(255, 255, 255, 0.95);">
-        <div class="text-center mb-4">
-            <h3 class="fw-bold"><i class="bi bi-camera-fill text-primary"></i> Register Student</h3>
-            <p class="text-muted mb-0">Capture images of new students for recognition.</p>
+<div class="page-header animate-up">
+    <h1><i class="bi bi-person-plus me-2"></i>Register Student</h1>
+    <p>Capture face samples for a new student and add them to the recognition system</p>
+</div>
+
+<div class="row">
+    <div class="col-md-6 animate-up">
+        <div class="glass-card" style="border:1px solid var(--border-glass); padding:32px;">
+            <form method="POST" action="{{ url_for('register') }}">
+                <div class="mb-4">
+                    <label class="form-label">Enrollment Number *</label>
+                    <input type="text" name="enrollment" class="form-control" placeholder="e.g. 2021001" required
+                        pattern="[0-9]+" title="Numbers only">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Full Name *</label>
+                    <input type="text" name="name" class="form-control" placeholder="e.g. Ravi Kumar" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Email Address <span style="color:var(--text-muted)">(optional — for
+                            notifications)</span></label>
+                    <input type="email" name="email" class="form-control" placeholder="student@college.edu">
+                </div>
+                <div class="mb-5">
+                    <label class="form-label">Training Samples</label>
+                    <input type="number" name="samples" class="form-control" value="70" min="20" max="200">
+                    <p style="font-size:12px; color:var(--text-muted); margin-top:6px;">Higher = better accuracy. Camera
+                        will stay active until samples are captured.</p>
+                </div>
+                <button type="submit" class="btn-primary-custom w-100" style="justify-content:center;">
+                    <i class="bi bi-camera-video"></i> Start Registration (Camera Opens)
+                </button>
+            </form>
         </div>
-        <form method="POST">
-            <div class="mb-3">
-                <label for="enrollment" class="form-label fw-semibold">Enrollment Number</label>
-                <input type="text" class="form-control form-control-lg" id="enrollment" name="enrollment" placeholder="Enter enrollment number" required>
-            </div>
-            <div class="mb-3">
-                <label for="name" class="form-label fw-semibold">Student Name</label>
-                <input type="text" class="form-control form-control-lg" id="name" name="name" placeholder="Enter student name" required>
-            </div>
-            <div class="mb-3">
-                <label for="email" class="form-label fw-semibold">Email (optional)</label>
-                <input type="email" class="form-control form-control-lg" id="email" name="email" placeholder="student@example.com">
-            </div>
-            <div class="mb-4">
-                <label for="samples" class="form-label fw-semibold">Number of Samples</label>
-                <input type="number" class="form-control form-control-lg" id="samples" name="samples" value="70" required>
-            </div>
-            <div class="d-grid">
-                <button type="submit" class="btn btn-success btn-lg">📷 Start Capture</button>
-            </div>
-        </form>
+    </div>
+    <div class="col-md-6 animate-up">
+        <div class="glass-card" style="border:1px solid var(--border-glass); padding:32px; height:100%;">
+            <h6 style="font-weight:700; color:var(--text-primary); margin-bottom:16px;"><i
+                    class="bi bi-info-circle me-2" style="color:var(--accent);"></i>Tips for Best Results</h6>
+            <ul style="color:var(--text-secondary); font-size:13px; line-height:2; padding-left:20px;">
+                <li>Ensure good, even lighting on the face</li>
+                <li>Face the camera directly at eye level</li>
+                <li>Slowly turn left and right during capture</li>
+                <li>Remove glasses or hats if possible</li>
+                <li>Keep a neutral to slight smile expression</li>
+                <li>70+ samples recommended for high accuracy</li>
+            </ul>
+            <div class="divider"></div>
+            <p style="font-size:12px; color:var(--text-muted);">After registration, go to <a
+                    href="{{ url_for('train') }}" style="color:var(--accent);">Train Model</a> to activate the new
+                student for attendance.</p>
+        </div>
     </div>
 </div>
 {% endblock %}

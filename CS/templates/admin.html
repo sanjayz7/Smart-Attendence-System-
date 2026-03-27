@@ -1,24 +1,29 @@
 {% extends "base.html" %}
-{% block title %}Admin Login{% endblock %}
+{% block topbar_title %}Admin Login{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-center align-items-center" style="min-height: 80vh;">
-    <div class="card shadow-lg p-4" style="max-width: 400px; width: 100%; border-radius: 15px; background: rgba(255, 255, 255, 0.95);">
-        <div class="text-center mb-4">
-            <h3 class="fw-bold" style="color: black;">🔑 Admin Login</h3>
-            <p class="mb-0" style="color: black;">Please enter your credentials</p>
+<div style="display:flex; align-items:center; justify-content:center; min-height:60vh;">
+    <div class="login-wrapper animate-up" style="text-align:center;">
+        <div
+            style="width:64px; height:64px; border-radius:16px; background:linear-gradient(135deg,var(--accent),#8b5cf6); margin:0 auto 20px; display:flex; align-items:center; justify-content:center; font-size:28px; box-shadow:var(--shadow-glow);">
+            🛡️
         </div>
-        <form method="POST">
-            <div class="mb-3">
-                <label for="username" class="form-label fw-semibold" style="color: black;">Username</label>
-                <input type="text" class="form-control form-control-lg" id="username" name="username" placeholder="Enter username" required>
+        <h4 style="font-weight:800; margin-bottom:6px;">Admin Access</h4>
+        <p style="color:var(--text-muted); font-size:13px; margin-bottom:28px;">Enter your credentials to access the
+            admin dashboard</p>
+        <form method="POST" action="{{ url_for('admin') }}">
+            <div class="mb-3" style="text-align:left;">
+                <label class="form-label">Username</label>
+                <input type="text" name="username" class="form-control" placeholder="admin" required
+                    autocomplete="username">
             </div>
-            <div class="mb-4">
-                <label for="password" class="form-label fw-semibold" style="color: black;">Password</label>
-                <input type="password" class="form-control form-control-lg" id="password" name="password" placeholder="Enter password" required>
+            <div class="mb-4" style="text-align:left;">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" placeholder="••••••••" required
+                    autocomplete="current-password">
             </div>
-            <div class="d-grid">
-                <button type="submit" class="btn btn-primary btn-lg">Login</button>
-            </div>
+            <button type="submit" class="btn-primary-custom w-100" style="justify-content:center; padding:13px;">
+                <i class="bi bi-shield-lock"></i> Sign In to Admin
+            </button>
         </form>
     </div>
 </div>

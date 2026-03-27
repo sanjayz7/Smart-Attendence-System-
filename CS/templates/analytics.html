@@ -1,0 +1,345 @@
+{% extends "base.html" %}
+{% block topbar_title %}Analytics & Reports{% endblock %}
+
+{% block content %}
+<div class="page-header animate-up">
+    <h1><i class="bi bi-bar-chart-line me-2"></i>Analytics & Reports</h1>
+    <p>Attendance trends, per-student performance, and at-risk identification</p>
+</div>
+
+<!-- KPI Stat Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3 animate-up">
+        <div class="stat-card stat-indigo">
+            <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+            <div>
+                <div class="stat-label">Total Students</div>
+                <div class="stat-value" data-count="{{ total_students }}">{{ total_students }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 animate-up">
+        <div class="stat-card stat-emerald">
+            <div class="stat-icon"><i class="bi bi-check2-circle"></i></div>
+            <div>
+                <div class="stat-label">Total Attendance</div>
+                <div class="stat-value" data-count="{{ total_records }}">{{ total_records }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 animate-up">
+        <div class="stat-card stat-amber">
+            <div class="stat-icon"><i class="bi bi-book"></i></div>
+            <div>
+                <div class="stat-label">Subjects Tracked</div>
+                <div class="stat-value" data-count="{{ subjects|length }}">{{ subjects|length }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3 animate-up">
+        <div class="stat-card stat-rose">
+            <div class="stat-icon"><i class="bi bi-exclamation-triangle"></i></div>
+            <div>
+                <div class="stat-label">At-Risk Students</div>
+                <div class="stat-value" data-count="{{ at_risk|length }}">{{ at_risk|length }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- At-Risk Banner -->
+{% if at_risk %}
+<div class="risk-banner animate-up">
+    <i class="bi bi-exclamation-triangle-fill" style="color:var(--accent-danger); font-size:20px; flex-shrink:0;"></i>
+    <div>
+        <strong style="color:var(--accent-danger);">{{ at_risk|length }} student(s) at risk</strong>
+        <span style="color:var(--text-secondary); margin-left:8px;">with attendance below 75% in one or more subjects.
+            Review the table below.</span>
+    </div>
+    <a href="#at-risk-table" class="btn-outline-custom ms-auto" style="flex-shrink:0;">View Details ↓</a>
+</div>
+{% endif %}
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <!-- Monthly Trend -->
+    <div class="col-md-8 animate-up">
+        <div class="glass-card" style="border:1px solid var(--border-glass); height:100%;">
+            <div class="card-header-custom">
+                <h5><i class="bi bi-graph-up-arrow" style="color:var(--accent);"></i> Monthly Attendance Trend</h5>
+                <span class="badge-custom badge-indigo">Last 6 Months</span>
+            </div>
+            <div class="card-body-custom">
+                <div class="chart-wrapper"><canvas id="trendChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+    <!-- Subject Distribution -->
+    <div class="col-md-4 animate-up">
+        <div class="glass-card" style="border:1px solid var(--border-glass); height:100%;">
+            <div class="card-header-custom">
+                <h5><i class="bi bi-pie-chart" style="color:var(--accent-success);"></i> By Subject</h5>
+            </div>
+            <div class="card-body-custom">
+                {% if subjects %}
+                <div class="chart-wrapper"><canvas id="subjectChart"></canvas></div>
+                {% else %}
+                <div style="text-align:center; padding:40px 0; color:var(--text-muted);">
+                    <i class="bi bi-bar-chart" style="font-size:40px;"></i>
+                    <p style="margin-top:12px;">No subject data yet</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Subject-wise Bar Chart -->
+{% if subjects %}
+<div class="glass-card mb-4 animate-up" style="border:1px solid var(--border-glass);">
+    <div class="card-header-custom">
+        <h5><i class="bi bi-bar-chart-fill" style="color:var(--accent-warning);"></i> Attendance per Subject</h5>
+        <a href="{{ url_for('export_attendance') }}" class="btn-outline-custom">
+            <i class="bi bi-download"></i> Export CSV
+        </a>
+    </div>
+    <div class="card-body-custom">
+        <div class="chart-wrapper" style="height:220px;"><canvas id="barChart"></canvas></div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Student Performance Table -->
+{% if student_stats %}
+<div class="glass-card mb-4 animate-up" style="border:1px solid var(--border-glass);">
+    <div class="card-header-custom">
+        <h5><i class="bi bi-person-lines-fill" style="color:var(--accent-info);"></i> Student Performance</h5>
+        <div class="search-wrapper" style="width:220px;">
+            <i class="bi bi-search"></i>
+            <input type="text" id="studentSearch" class="form-control" placeholder="Search student..."
+                style="font-size:13px;">
+        </div>
+    </div>
+    <div class="card-body-custom" style="padding:0;">
+        <div style="overflow-x:auto;">
+            <table class="table-custom" id="performanceTable">
+                <thead>
+                    <tr>
+                        <th>Enrollment</th>
+                        <th>Name</th>
+                        <th>Records</th>
+                        {% for s in subjects %}<th>{{ s }}</th>{% endfor %}
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stu in student_stats %}
+                    <tr>
+                        <td><span class="badge-custom badge-indigo">{{ stu.enrollment }}</span></td>
+                        <td><strong>{{ stu.name }}</strong></td>
+                        <td><span class="badge-custom badge-info">{{ stu.total }}</span></td>
+                        {% for s in subjects %}
+                        {% set pct = stu.per_subject.get(s, {}).get('pct', 0) %}
+                        <td>
+                            <div style="display:flex; align-items:center; gap:8px; min-width:80px;">
+                                <div class="progress-custom" style="flex:1;">
+                                    <div class="progress-fill {{ 'good' if pct >= 75 else 'warning' if pct >= 50 else 'danger' }}"
+                                        style="width:{{ pct }}%;"></div>
+                                </div>
+                                <span
+                                    style="font-size:12px; font-weight:600; color:{{ '#10b981' if pct >= 75 else '#f59e0b' if pct >= 50 else '#ef4444' }};">{{
+                                    pct }}%</span>
+                            </div>
+                        </td>
+                        {% endfor %}
+                        <td>
+                            {% set is_risk = at_risk | selectattr('enrollment', 'equalto', stu.enrollment) | list %}
+                            {% if is_risk %}
+                            <span class="badge-custom badge-danger">⚠️ At Risk</span>
+                            {% else %}
+                            <span class="badge-custom badge-success">✅ Good</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- At-Risk Details Table -->
+{% if at_risk %}
+<div class="glass-card animate-up" id="at-risk-table" style="border:1px solid rgba(239,68,68,0.3);">
+    <div class="card-header-custom">
+        <h5><i class="bi bi-exclamation-triangle-fill" style="color:var(--accent-danger);"></i> At-Risk Students (< 75%
+                Attendance)</h5>
+                <span class="badge-custom badge-danger">{{ at_risk|length }} students</span>
+    </div>
+    <div class="card-body-custom" style="padding:0;">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>Enrollment</th>
+                    <th>Name</th>
+                    <th>Low Attendance Subjects</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stu in at_risk %}
+                <tr>
+                    <td><span class="badge-custom badge-danger">{{ stu.enrollment }}</span></td>
+                    <td><strong>{{ stu.name }}</strong></td>
+                    <td>
+                        {% for s in stu.low_subjects %}
+                        <span class="badge-custom badge-warning" style="margin:2px;">{{ s }} — {{ stu.per_subject.get(s,
+                            {}).get('pct', 0) }}%</span>
+                        {% endfor %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('student_portal') }}" class="btn-outline-custom"
+                            style="padding:6px 14px; font-size:12px;">
+                            <i class="bi bi-person-badge"></i> View
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% if not subjects and not student_stats %}
+<div style="text-align:center; padding:80px 24px; color:var(--text-muted);">
+    <i class="bi bi-bar-chart-line" style="font-size:56px; color:var(--accent); opacity:0.4;"></i>
+    <h3 style="margin-top:20px; color:var(--text-secondary);">No Analytics Data Yet</h3>
+    <p>Mark some attendance first using <a href="{{ url_for('auto_attendance') }}" style="color:var(--accent);">Face
+            Recognition</a> or <a href="{{ url_for('qr_attendance') }}" style="color:var(--accent);">QR Attendance</a>.
+    </p>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const ACCENT = '#6366f1';
+    const SUCCESS = '#10b981';
+    const WARNING = '#f59e0b';
+    const DANGER = '#ef4444';
+    const INFO = '#3b82f6';
+    const MUTED = 'rgba(148,163,184,0.3)';
+    const TEXT_MUTED = '#94a3b8';
+
+    Chart.defaults.color = TEXT_MUTED;
+    Chart.defaults.font.family = "'Inter', sans-serif";
+
+    // ── Monthly Trend Line Chart
+    const trendCtx = document.getElementById('trendChart');
+    if (trendCtx) {
+        new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: {{ months | tojson }},
+    datasets: [{
+        label: 'Total Attendance',
+        data: {{ month_counts | tojson }},
+        borderColor: ACCENT,
+        backgroundColor: 'rgba(99,102,241,0.12)',
+        fill: true,
+        tension: 0.45,
+        pointBackgroundColor: ACCENT,
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        borderWidth: 2.5,
+      }]
+    },
+    options: {
+        responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { mode: 'index' } },
+        scales: {
+            x: { grid: { color: MUTED } },
+            y: { beginAtZero: true, grid: { color: MUTED }, ticks: { precision: 0 } }
+        }
+    }
+  });
+}
+
+    // ── Subject Donut Chart
+    const subjectCtx = document.getElementById('subjectChart');
+    if (subjectCtx) {
+        const subjects = {{ subjects | tojson
+    }};
+    const counts = subjects.map(s => { { subject_counts | tojson } }[s] || 0);
+    const colors = [ACCENT, SUCCESS, WARNING, DANGER, INFO, '#a78bfa', '#f472b6', '#34d399'];
+
+    if (subjects.length) {
+        new Chart(subjectCtx, {
+            type: 'doughnut',
+            data: {
+                labels: subjects,
+                datasets: [{ data: counts, backgroundColor: colors.slice(0, subjects.length), borderWidth: 2, borderColor: 'rgba(0,0,0,0.3)' }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false, cutout: '65%',
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12 } } }
+            }
+        });
+    }
+}
+
+    // ── Subject Bar Chart
+    const barCtx = document.getElementById('barChart');
+    if (barCtx) {
+        const subjects = {{ subjects | tojson
+    }};
+    const counts = subjects.map(s => { { subject_counts | tojson } }[s] || 0);
+    const colors = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#3b82f6', '#a78bfa', '#f472b6', '#34d399'];
+
+    new Chart(barCtx, {
+        type: 'bar',
+        data: {
+            labels: subjects,
+            datasets: [{
+                label: 'Attendance Records',
+                data: counts,
+                backgroundColor: colors.slice(0, subjects.length).map(c => c + 'cc'),
+                borderColor: colors.slice(0, subjects.length),
+                borderWidth: 1.5, borderRadius: 8,
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { display: false } },
+                y: { beginAtZero: true, grid: { color: MUTED }, ticks: { precision: 0 } }
+            }
+        }
+    });
+}
+
+    // ── Search filter
+    document.getElementById('studentSearch')?.addEventListener('input', function () {
+        const q = this.value.toLowerCase();
+        document.querySelectorAll('#performanceTable tbody tr').forEach(tr => {
+            tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+    });
+
+    // ── Animate counters
+    document.querySelectorAll('[data-count]').forEach(el => {
+        const target = +el.dataset.count;
+        let cur = 0;
+        const step = Math.max(1, Math.ceil(target / 40));
+        const t = setInterval(() => {
+            cur = Math.min(cur + step, target);
+            el.textContent = cur;
+            if (cur >= target) clearInterval(t);
+        }, 30);
+    });
+</script>
+{% endblock %}

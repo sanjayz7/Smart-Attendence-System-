@@ -14,7 +14,7 @@ from pathlib import Path
 from config import (
     TRAINING_IMAGE_DIR, TRAINING_LABEL_DIR,
     FACE_DETECTION_SCALE_FACTOR, FACE_DETECTION_MIN_NEIGHBORS,
-    FACE_RECOGNITION_CONFIDENCE_THRESHOLD
+    FACE_RECOGNITION_CONFIDENCE_THRESHOLD, HEADLESS
 )
 
 # Configure logging
@@ -136,16 +136,17 @@ class FaceRecognitionService:
                     if sample_count >= samples:
                         break
                 
-                # Display frame
-                cv2.imshow('Capture Training Images', frame)
-                
-                # Break on 'q' key
-                if cv2.waitKey(1) & 0xFF == ord('q'):
-                    break
+                # Display frame unless running headless
+                if not HEADLESS:
+                    cv2.imshow('Capture Training Images', frame)
+                    # Break on 'q' key
+                    if cv2.waitKey(1) & 0xFF == ord('q'):
+                        break
             
             # Cleanup
             cam.release()
-            cv2.destroyAllWindows()
+            if not HEADLESS:
+                cv2.destroyAllWindows()
             
             logger.info(f"Captured {len(captured_images)} images for {name}")
             return {

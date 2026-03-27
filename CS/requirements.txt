@@ -21,6 +21,12 @@ python-dotenv>=1.0.0
 # Email and SMTP
 # (Built-in modules: smtplib, ssl, email)
 
+# QR Code Generation
+qrcode[pil]>=7.4.2
+
+# Excel Export
+openpyxl>=3.1.0
+
 # Additional utilities
 # (Built-in modules: os, time, datetime, re, threading, uuid, secrets, logging, pathlib, glob)
 
